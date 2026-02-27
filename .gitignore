@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.db
+*.sqlite3
+config/settings.local.toml
+.env
+reports/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
