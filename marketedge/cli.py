@@ -294,6 +294,16 @@ def risk() -> None:
 
 
 @main.command()
+@click.option("--host", "-h", default="127.0.0.1", help="Bind address")
+@click.option("--port", "-p", default=8000, help="Port number")
+def web(host: str, port: int) -> None:
+    """Launch the web dashboard."""
+    import uvicorn
+    console.print(f"[green]Starting MarketEdge dashboard at http://{host}:{port}[/green]")
+    uvicorn.run("marketedge.web.app:app", host=host, port=port, reload=False, log_level="info")
+
+
+@main.command()
 @click.option("--year", "-y", type=int, required=True)
 @click.option("--month", "-m", type=int, required=True)
 @click.option("--output-dir", "-o", default="reports")

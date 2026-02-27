@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarketEdge — Prediction Market Edge Detection</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <span class="brand-text">MarketEdge</span>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <a class="nav-item active" data-page="dashboard" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" data-page="markets" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Markets
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Analysis</div>
+      <a class="nav-item" data-page="arbitrage" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        Arbitrage
+      </a>
+      <a class="nav-item" data-page="calibration" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+        Calibration
+      </a>
+      <a class="nav-item" data-page="patterns" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Patterns
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Portfolio</div>
+      <a class="nav-item" data-page="risk" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Risk
+      </a>
+      <a class="nav-item" data-page="positions" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        Positions
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="status-indicator" id="statusIndicator">
+        <span class="status-dot"></span>
+        <span class="status-text">Connecting...</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" id="pollBtn" onclick="triggerPoll()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Poll Markets
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleTheme()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page: Dashboard -->
+    <section class="page active" id="page-dashboard">
+      <div class="grid grid-4">
+        <div class="card stat-card">
+          <div class="stat-label">Total Markets</div>
+          <div class="stat-value" id="statMarkets">—</div>
+          <div class="stat-sub">Across all platforms</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Combined P&L</div>
+          <div class="stat-value" id="statPnl">—</div>
+          <div class="stat-sub">Realized + unrealized</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Open Positions</div>
+          <div class="stat-value" id="statPositions">—</div>
+          <div class="stat-sub">Active trades</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Brier Score</div>
+          <div class="stat-value" id="statBrier">—</div>
+          <div class="stat-sub">Lower is better (0.25 = baseline)</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>Platform Distribution</h3>
+          </div>
+          <div class="card-body chart-container">
+            <canvas id="platformChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Price Distribution</h3>
+          </div>
+          <div class="card-body chart-container">
+            <canvas id="priceDistChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Markets</h3>
+          <span class="badge" id="marketCount">0</span>
+        </div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table class="table" id="recentMarketsTable">
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th>Question</th>
+                  <th>YES Price</th>
+                  <th>Volume</th>
+                  <th>Liquidity</th>
+                  <th>Category</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page: Markets -->
+    <section class="page" id="page-markets">
+      <div class="card">
+        <div class="card-header">
+          <h3>All Markets</h3>
+          <div class="header-actions">
+            <select class="select" id="platformFilter" onchange="loadMarkets()">
+              <option value="">All Platforms</option>
+              <option value="polymarket">Polymarket</option>
+              <option value="kalshi">Kalshi</option>
+              <option value="metaculus">Metaculus</option>
+              <option value="manifold">Manifold</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table class="table sortable" id="allMarketsTable">
+              <thead>
+                <tr>
+                  <th data-sort="platform">Platform</th>
+                  <th data-sort="question">Question</th>
+                  <th data-sort="yes_price" class="num">YES</th>
+                  <th data-sort="volume_usd" class="num">Volume</th>
+                  <th data-sort="liquidity_usd" class="num">Liquidity</th>
+                  <th data-sort="category">Category</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page: Arbitrage -->
+    <section class="page" id="page-arbitrage">
+      <div class="grid grid-3">
+        <div class="card stat-card accent-green">
+          <div class="stat-label">Opportunities Found</div>
+          <div class="stat-value" id="arbCount">—</div>
+        </div>
+        <div class="card stat-card accent-blue">
+          <div class="stat-label">Largest Gap</div>
+          <div class="stat-value" id="arbMaxGap">—</div>
+        </div>
+        <div class="card stat-card accent-purple">
+          <div class="stat-label">Avg Gap</div>
+          <div class="stat-value" id="arbAvgGap">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Cross-Platform Arbitrage</h3>
+          <div class="header-actions">
+            <label class="input-label">Min Gap:
+              <input type="number" class="input input-sm" id="arbThreshold" value="2" min="0" max="50" step="0.5" onchange="loadArbitrage()">
+              <span>%</span>
+            </label>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table class="table" id="arbTable">
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Platform A</th>
+                  <th>Price A</th>
+                  <th>Platform B</th>
+                  <th>Price B</th>
+                  <th>Gap</th>
+                  <th>Direction</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="arbEmpty" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            <p>No arbitrage opportunities above threshold.</p>
+            <p class="text-muted">Try lowering the minimum gap or polling fresh data.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page: Calibration -->
+    <section class="page" id="page-calibration">
+      <div class="grid grid-4">
+        <div class="card stat-card">
+          <div class="stat-label">Predictions</div>
+          <div class="stat-value" id="calTotal">—</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Brier Score</div>
+          <div class="stat-value" id="calBrier">—</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Win Rate</div>
+          <div class="stat-value" id="calWinRate">—</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Confidence Bias</div>
+          <div class="stat-value" id="calBias">—</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><h3>Calibration Curve</h3></div>
+          <div class="card-body chart-container">
+            <canvas id="calibrationChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Brier Score by Domain</h3></div>
+          <div class="card-body chart-container">
+            <canvas id="brierDomainChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Calibration Details</h3></div>
+        <div class="card-body">
+          <div class="bias-recommendation" id="biasRec"></div>
+          <div class="table-wrapper">
+            <table class="table" id="calCurveTable">
+              <thead>
+                <tr>
+                  <th>Bin</th>
+                  <th>Predicted</th>
+                  <th>Observed</th>
+                  <th>Count</th>
+                  <th>Delta</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page: Patterns -->
+    <section class="page" id="page-patterns">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><h3>Liquidity Regimes</h3></div>
+          <div class="card-body chart-container">
+            <canvas id="liquidityChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Volume Spikes</h3></div>
+          <div class="card-body">
+            <div class="table-wrapper">
+              <table class="table" id="spikesTable">
+                <thead>
+                  <tr>
+                    <th>Platform</th>
+                    <th>Question</th>
+                    <th>Volume</th>
+                    <th>Price</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Stale Markets (Potential Mispricing)</h3></div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table class="table" id="staleTable">
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th>Question</th>
+                  <th>YES Price</th>
+                  <th>Volume</th>
+                  <th>Liquidity</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page: Risk -->
+    <section class="page" id="page-risk">
+      <div class="grid grid-3">
+        <div class="card stat-card">
+          <div class="stat-label">Drawdown</div>
+          <div class="stat-value" id="riskDrawdown">—</div>
+          <div class="stat-sub" id="riskDrawdownSub">of 20% max</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Peak Value</div>
+          <div class="stat-value" id="riskPeak">—</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Current Value</div>
+          <div class="stat-value" id="riskCurrent">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Kelly Calculator</h3></div>
+        <div class="card-body">
+          <div class="kelly-calc">
+            <div class="input-group">
+              <label>Predicted Probability
+                <input type="range" id="kellyProb" min="1" max="99" value="70" oninput="updateKelly()">
+                <span class="range-value" id="kellyProbVal">70%</span>
+              </label>
+            </div>
+            <div class="input-group">
+              <label>Market Price
+                <input type="range" id="kellyPrice" min="1" max="99" value="50" oninput="updateKelly()">
+                <span class="range-value" id="kellyPriceVal">50%</span>
+              </label>
+            </div>
+            <div class="kelly-results grid grid-3" id="kellyResults">
+              <div class="kelly-result">
+                <div class="kelly-label">Half-Kelly Fraction</div>
+                <div class="kelly-value" id="kellyFrac">—</div>
+              </div>
+              <div class="kelly-result">
+                <div class="kelly-label">Quarter-Kelly (Correlated)</div>
+                <div class="kelly-value" id="kellyCorr">—</div>
+              </div>
+              <div class="kelly-result">
+                <div class="kelly-label">Position Size</div>
+                <div class="kelly-value" id="kellySize">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Exposure Breakdown</h3></div>
+        <div class="card-body">
+          <div class="exposure-grid" id="exposureGrid">
+            <div class="empty-state">
+              <p>No positions to analyze.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page: Positions -->
+    <section class="page" id="page-positions">
+      <div class="card">
+        <div class="card-header">
+          <h3>Open Positions</h3>
+          <span class="badge" id="posCount">0</span>
+        </div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table class="table" id="positionsTable">
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th>Question</th>
+                  <th>Side</th>
+                  <th>Shares</th>
+                  <th>Entry</th>
+                  <th>Current</th>
+                  <th>P&L</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="posEmpty" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <p>No open positions.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Transaction History</h3>
+        </div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table class="table" id="txnTable">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Platform</th>
+                  <th>Market</th>
+                  <th>Side</th>
+                  <th>Shares</th>
+                  <th>Price</th>
+                  <th>Fee</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
